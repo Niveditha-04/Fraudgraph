@@ -1,0 +1,33 @@
+{
+  "case_id": 4,
+  "node_idx": 609743,
+  "ground_truth": "licit",
+  "hybrid_score": 0.0,
+  "gnn_score": 0.0,
+  "benford_score": 0.1553266676302264,
+  "evidence_summary": "Wallet case #609743\n- GNN (GraphSAGE) illicit-probability score: 0.000 (0=licit-like, 1=illicit-like; model trained on labeled Elliptic++ wallets, temporal holdout test AUC-PR 0.428)\n- Benford's Law deviation score (MAD): 0.1553 (0=amounts closely follow Benford's Law's expected first-digit distribution; higher = more deviation from natural transaction amounts)\n- Combined hybrid score: 0.000 (1*GNN + 0*Benford, both normalized 0-1; Benford is weighted at 0 because it was found to predict the illicit label at or below chance level on its own)\n\nWallet activity summary:\n- total transactions: 1 (as sender: 0, as receiver: 1)\n- active over 1 distinct time steps, lifetime 0 blocks\n- BTC transacted: total=0.0015, mean=0.0015, median=0.0015\n- BTC sent: total=0.0000, BTC received: total=0.0015\n- fees paid: total=0.000000",
+  "persona_results": [
+    {
+      "persona": "skeptic",
+      "verdict": "licit",
+      "confidence": 0.95,
+      "reasoning": "The GNN model\u2014trained on labeled Elliptic++ data with reasonable temporal validation (AUC-PR 0.428)\u2014assigns a 0.000 illicit probability, the lowest possible score. The wallet shows minimal activity (1 transaction, 0.0015 BTC received only, no sends), consistent with a fresh or dormant address. The Benford's Law deviation is irrelevant here since the model explicitly downweighted it to 0 due to chance-level predictive performance. There is no evidence of illicit behavior; this appears to be a routine small inbound transfer."
+    },
+    {
+      "persona": "compliance_officer",
+      "verdict": "licit",
+      "confidence": 0.95,
+      "reasoning": "The GNN model\u2014trained on labeled illicit/licit wallets with reasonable temporal validation (AUC-PR 0.428)\u2014assigns a 0.000 illicit probability, indicating strong licit-like characteristics. The wallet shows minimal activity (single inbound transaction of 0.0015 BTC, no outbound activity, no fees), consistent with a dormant or newly-created receiving address rather than illicit behavior. Benford's Law deviation is appropriately downweighted due to its poor predictive performance. No suspicious patterns are evident."
+    },
+    {
+      "persona": "aml_analyst",
+      "verdict": "licit",
+      "confidence": 0.95,
+      "reasoning": "The wallet exhibits minimal illicit risk signals. The GNN model score is 0.000 (maximally licit-like), indicating no graph-neighborhood patterns consistent with known illicit typologies. The Benford's Law deviation (0.1553) is moderate but appropriately downweighted by the model developers due to its poor predictive power. Most critically, the wallet shows only a single inbound transaction of 0.0015 BTC with no outbound activity\u2014a passive receive pattern inconsistent with layering, structuring, or mixing service typologies. The absence of complex transaction chains, exchange-hopping, or suspicious fee patterns further supports a benign classification."
+    }
+  ],
+  "status": "auto_finalized",
+  "consensus_verdict": "licit",
+  "triggered_human_review": false,
+  "memo": "# INVESTIGATION MEMO\n\n**Case:** Wallet #609743\n**Verdict:** LICIT (Consensus confidence: 0.95)\n**Prepared for:** AML Case File\n\n---\n\n**1. Summary**\n\nWallet #609743 was flagged for automated review under the hybrid GNN/Benford scoring pipeline. The wallet's activity is minimal: a single inbound transaction of 0.0015 BTC, no outbound transactions, no fees paid, and a lifetime of 0 blocks (active at only one time step). All three persona reviewers (skeptic, compliance officer, AML analyst) independently converged on a licit classification with high confidence (0.95), and no dissent was recorded.\n\n**2. Supporting Evidence**\n\nThe GraphSAGE model, trained on labeled Elliptic++ wallet data with a temporal holdout AUC-PR of 0.428, returned an illicit-probability score of 0.000 \u2014 the floor of the scoring range \u2014 indicating no graph-neighborhood connectivity to known illicit clusters. The Benford's Law deviation score (0.1553) shows moderate departure from expected first-digit distribution, but this signal was contractually downweighted to zero in the hybrid score because backtesting showed it performs at or below chance level as a standalone illicit predictor; it is therefore not probative here. The behavioral profile \u2014 a single passive receipt of a small amount (0.0015 BTC), no sends, no fee activity, and no transaction chaining \u2014 lacks the structural hallmarks of layering, structuring, peel chains, or mixing activity.\n\n**3. Typology Assessment**\n\nThe FATF red-flag typologies reviewed (decentralized wallet obfuscation schemes, darknet/P2P exchanger laundering, and money-mule/scam-victim profiles) all describe patterns of *active, repeated, or bidirectional* fund movement \u2014 e.g., conversion of illicit fiat to VA and back [FATF_Virtual_Assets_Red_Flag_Indicators.pdf p13], or receipt of funds from multiple foreign senders followed by cross-border transfers and cash withdrawal [FATF_Virtual_Assets_Red_Flag_Indicators.pdf p15]. Wallet #609743 does not match these patterns: it has no outbound activity, no repeated counterparties, no conversion behavior, and no chain of custody suggesting obfuscation. Its profile is most consistent with a dormant or newly-provisioned receiving address that has not yet been used for onward movement, and it does not currently exhibit any documented ML/TF typology from the FATF or FinCEN reference material [FinCEN_Advisory_CVC_Illicit_Activity_2019.pdf p0].\n\n**4. Recommended Next Action**\n\nNo SAR filing or escalation is warranted at this time given the single-transaction, receive-only profile and low model-derived risk score. Recommend placing the wallet under standard passive monitoring: reassess if (a) outbound activity occurs, (b) the wallet becomes linked to additional transactions or counterparties, or (c) cumulative BTC volume crosses reporting thresholds. No further investigative resources should be allocated absent new activity."
+}

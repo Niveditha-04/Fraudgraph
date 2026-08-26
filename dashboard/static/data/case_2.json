@@ -1,0 +1,33 @@
+{
+  "case_id": 2,
+  "node_idx": 565660,
+  "ground_truth": "illicit",
+  "hybrid_score": 2.6481815410481777e-16,
+  "gnn_score": 2.6481799528614016e-16,
+  "benford_score": 0.09910125963494681,
+  "evidence_summary": "Wallet case #565660\n- GNN (GraphSAGE) illicit-probability score: 0.000 (0=licit-like, 1=illicit-like; model trained on labeled Elliptic++ wallets, temporal holdout test AUC-PR 0.428)\n- Benford's Law deviation score (MAD): 0.0991 (0=amounts closely follow Benford's Law's expected first-digit distribution; higher = more deviation from natural transaction amounts)\n- Combined hybrid score: 0.000 (1*GNN + 0*Benford, both normalized 0-1; Benford is weighted at 0 because it was found to predict the illicit label at or below chance level on its own)\n\nWallet activity summary:\n- total transactions: 2 (as sender: 1, as receiver: 1)\n- active over 1 distinct time steps, lifetime 1 blocks\n- BTC transacted: total=0.0467, mean=0.0234, median=0.0234\n- BTC sent: total=0.0234, BTC received: total=0.0234\n- fees paid: total=0.012020",
+  "persona_results": [
+    {
+      "persona": "skeptic",
+      "verdict": "licit",
+      "confidence": 0.95,
+      "reasoning": "The GNN model\u2014trained on labeled Elliptic++ data with temporal holdout validation\u2014assigns a score of 0.000, indicating strong licit-like behavior. The wallet shows minimal activity (2 transactions, 0.0467 BTC total, active for only 1 block), consistent with a small legitimate transaction or test wallet. The Benford's Law deviation (0.0991) is modest and the model itself was found to predict illicit labels at or below chance, so it carries zero weight in the hybrid score. There is no pattern of suspicious behavior here\u2014just a small, ordinary wallet with balanced send/receive activity."
+    },
+    {
+      "persona": "compliance_officer",
+      "verdict": "licit",
+      "confidence": 0.92,
+      "reasoning": "The GNN model\u2014trained on labeled illicit/licit wallets with reasonable temporal validation (AUC-PR 0.428)\u2014assigns a 0.000 illicit probability, indicating behavior consistent with licit wallets. The wallet shows minimal activity (2 transactions, 0.0467 BTC total, 1-block lifetime), which is typical of small, legitimate transfers rather than illicit patterns. The Benford's Law deviation (0.0991) is modest and was correctly downweighted in the hybrid score due to its poor predictive power. No behavioral red flags are evident."
+    },
+    {
+      "persona": "aml_analyst",
+      "verdict": "licit",
+      "confidence": 0.92,
+      "reasoning": "The GNN model score is 0.000, indicating strong licit-like characteristics in the wallet's transaction graph neighborhood. The Benford's Law deviation (0.0991) is modest and the model itself has been downweighted to zero due to poor predictive performance on the training set. Most critically, the wallet shows minimal activity (2 transactions, 0.0467 BTC total, 1-block lifetime) with a simple, transparent pattern: one inbound and one outbound transaction of equal size. This is consistent with a straightforward peer-to-peer transfer or test transaction, not a layering, structuring, or mixing typology. No red flags are present."
+    }
+  ],
+  "status": "auto_finalized",
+  "consensus_verdict": "licit",
+  "triggered_human_review": false,
+  "memo": "# INVESTIGATION MEMO\n\n**RE: Wallet Case #565660 \u2014 Risk Assessment and Disposition**\n**CONSENSUS VERDICT: LICIT (avg. confidence 0.93)**\n\n## 1. Summary\n\nWallet #565660 was flagged for automated review and evaluated using a hybrid scoring model combining a graph neural network (GraphSAGE) trained on the Elliptic++ labeled dataset with a Benford's Law first-digit deviation analysis. The GNN component returned an illicit-probability score of 0.000, and the combined hybrid score is likewise 0.000. All three persona reviewers (skeptic, compliance officer, AML analyst) independently reached a **licit** determination with high confidence (0.92\u20130.95). No dissent was recorded.\n\n## 2. Supporting Evidence\n\nThe wallet's transactional footprint is minimal and structurally unremarkable: two total transactions (one inbound, one outbound), each of equal size (0.0234 BTC), executed within a single block/time step, with a total transacted value of 0.0467 BTC and a fee of 0.01202. This is a simple, transparent pass-through of a small BTC amount consistent with an ordinary peer-to-peer transfer or isolated test transaction \u2014 not a pattern of layering, structuring, peeling, or mixing. The GNN model, which carries the full weight in the hybrid score, places the wallet's transaction-graph neighborhood firmly in licit-like territory (0.000). The Benford's Law deviation (0.0991) is modest and was appropriately zero-weighted in the hybrid score, as this signal was found to perform at or below chance on the labeled training set and should not independently drive the verdict.\n\n## 3. Typology Assessment\n\nNone of the known illicit typologies in the reference material are matched here. The wallet does not exhibit the hallmark of the FATF decentralized-wallet obfuscation case, which involves multi-hop conversion between fiat and VA across exchangers and anonymous trading platforms to launder drug-trafficking proceeds [FATF_Virtual_Assets_Red_Flag_Indicators.pdf p13]; this wallet has only a single inbound/outbound pair with no conversion chain or exchanger routing evident. It also does not match the money-mule/scam-victim profile \u2014 characterized by unfamiliarity with VA technology, high-volume transfers, or coordination with prepaid card networks and cross-border remittance corridors [FATF_Virtual_Assets_Red_Flag_Indicators.pdf p15] \u2014 as the wallet's activity is a single low-value, single-block event with no indication of third-party fund aggregation. The FinCEN advisory's core concern areas (darknet marketplaces, P2P exchangers, foreign MSBs, CVC kiosks) [FinCEN_Advisory_CVC_Illicit_Activity_2019.pdf p0] likewise find no support in this wallet's minimal transaction history.\n\n## 4. Recommended Next Action\n\n**Close as licit / no SAR filing warranted at this time.** No further escalation is recommended given convergent model, statistical, and analyst consensus, and the absence of any typology match. Standard practice should apply: retain the wallet record in monitoring queue for automated re-scoring should future transaction volume or counterparty risk change materially. Given the model's modest AUC-PR (0.428) on temporal holdout, consider periodic batch re-review of low-activity wallets scored 0.000 to confirm no systematic blind spot for very-low-transaction-count addresses, but this does not require case-specific action for #565660."
+}
