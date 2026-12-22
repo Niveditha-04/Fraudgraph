@@ -1,0 +1,38 @@
+{
+  "seed": 42,
+  "dataset": "elliptic_pp_wallet_graph_no_leakage",
+  "note": "each split is its own subgraph; no edge connects wallets from different splits",
+  "graphsage": {
+    "val": {
+      "precision": 0.07795842217484009,
+      "recall": 0.9909655561829475,
+      "auc_pr": 0.14947538268067628,
+      "n_pos": 1771,
+      "n_total": 24460
+    },
+    "test": {
+      "precision": 0.06762214125806593,
+      "recall": 0.9728449636880329,
+      "auc_pr": 0.054477390496427414,
+      "n_pos": 3167,
+      "n_total": 70490
+    }
+  },
+  "gat": {
+    "val": {
+      "precision": 0.08170925364515663,
+      "recall": 0.9587803500846979,
+      "auc_pr": 0.1646375650720982,
+      "n_pos": 1771,
+      "n_total": 24460
+    },
+    "test": {
+      "precision": 0.06731169143882845,
+      "recall": 0.9709504262709189,
+      "auc_pr": 0.07816729710688752,
+      "n_pos": 3167,
+      "n_total": 70490
+    }
+  },
+  "old_results_compared_against": "models/results/elliptic_pp_results.json"
+}
