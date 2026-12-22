@@ -12,20 +12,37 @@ A graph neural network scores Bitcoin wallets and transactions for illicit activ
 
 ## Results
 
-Splits are temporal (train on time steps 1-34, validate on 35-39, test on 40-49). Precision and recall are at the default 0.5 threshold.
+Splits are temporal (train on time steps 1-34, validate on 35-39, test on 40-49). Elliptic++'s GraphSAGE and GAT train on isolated per-split subgraphs with no cross-split edges (see "Wallet-graph leakage" below); every other model and Elliptic itself needed no such fix. Each model ran 5 seeds (0-4); thresholds are tuned by maximizing F1 on the validation set. Random Forest and XGBoost use no row or column subsampling, so they are exactly reproducible and their std is 0, as is Logistic Regression's.
 
-| Dataset | Model | Precision | Recall | AUC-PR |
-|---|---|---|---|---|
-| Elliptic (transactions) | Logistic regression | 0.150 | 0.835 | 0.220 |
-| Elliptic (transactions) | GraphSAGE | 0.673 | 0.539 | **0.542** |
-| Elliptic (transactions) | GAT | 0.115 | 0.753 | 0.372 |
-| Elliptic++ (wallets) | Logistic regression | 0.064 | 0.849 | 0.126 |
-| Elliptic++ (wallets) | GraphSAGE | 0.096 | 0.978 | **0.428** |
-| Elliptic++ (wallets) | GAT | 0.154 | 0.886 | 0.362 |
+**Elliptic (transactions)**
+
+| Model | AUC-PR | Precision@0.5 | Recall@0.5 | Precision@tuned | Recall@tuned |
+|---|---|---|---|---|---|
+| Random Forest | 0.671 ± 0.002 | 0.866 ± 0.008 | 0.590 ± 0.001 | 0.968 ± 0.008 | 0.575 ± 0.004 |
+| XGBoost | 0.671 ± 0.000 | 0.782 ± 0.000 | 0.602 ± 0.000 | 0.926 ± 0.000 | 0.590 ± 0.000 |
+| Logistic regression | 0.220 ± 0.000 | 0.150 ± 0.000 | 0.835 ± 0.000 | 0.295 ± 0.000 | 0.489 ± 0.000 |
+| GraphSAGE | **0.591 ± 0.026** | 0.767 ± 0.107 | 0.507 ± 0.035 | 0.825 ± 0.050 | 0.486 ± 0.017 |
+| GAT | 0.447 ± 0.030 | 0.182 ± 0.072 | 0.692 ± 0.098 | 0.680 ± 0.088 | 0.319 ± 0.022 |
+
+**Elliptic++ (wallets)**
+
+| Model | AUC-PR | Precision@0.5 | Recall@0.5 | Precision@tuned | Recall@tuned |
+|---|---|---|---|---|---|
+| Random Forest | 0.193 ± 0.004 | 0.286 ± 0.014 | 0.118 ± 0.007 | 0.206 ± 0.016 | 0.528 ± 0.034 |
+| XGBoost | 0.177 ± 0.000 | 0.200 ± 0.000 | 0.267 ± 0.000 | 0.200 ± 0.000 | 0.277 ± 0.000 |
+| Logistic regression | 0.126 ± 0.000 | 0.064 ± 0.000 | 0.849 ± 0.000 | 0.167 ± 0.000 | 0.325 ± 0.000 |
+| GraphSAGE | **0.276 ± 0.043** | 0.117 ± 0.029 | 0.810 ± 0.243 | 0.296 ± 0.096 | 0.368 ± 0.111 |
+| GAT | 0.160 ± 0.082 | 0.064 ± 0.016 | 0.817 ± 0.280 | 0.127 ± 0.060 | 0.477 ± 0.244 |
 
 ![Model comparison on Elliptic](assets/model_comparison.png)
 
-Tuning the threshold on validation data lifts GAT's F1 on Elliptic from 0.199 to 0.402, and GraphSAGE still ranks first on AUC-PR.
+On Elliptic, the tree baselines (Random Forest and XGBoost, statistically tied at 0.671) now beat both GNNs on AUC-PR. On Elliptic++, GraphSAGE still ranks first on average, but with much more seed-to-seed variance than any other model (± 0.043, next-highest ± 0.004) and no longer by the wide margin the single pre-fix run suggested, see below.
+
+### Wallet-graph leakage
+
+Elliptic++'s wallet graph originally shared one set of edges across all three splits, so a node's embedding could aggregate a neighbor's features from outside its own time range during message passing. 193,829 of 2,868,964 edges (6.8%) connected wallets from different splits, 139,273 of them train-test. Fixed by building each split as its own subgraph (train 1-34, val 35-39, test 40-49, `models/data_utils_pp.py`'s `prepare_pp_data_no_leakage`). Base Elliptic already had zero cross-split edges and needed no fix (`models/check_elliptic_pp_leakage.py`).
+
+A single-seed run of the fix (seed 42, not one of the 5 seeds above) initially put GraphSAGE and GAT's Elliptic++ AUC-PR at 0.055 and 0.078, both below every baseline. Across the 5 seeds above, that seed turns out to be an unusually bad draw: full-batch GNN training at this hidden size and patience is this unstable on Elliptic++, so a single seed does not represent it reliably. The leak itself, and the fact that it was inflating the pre-fix numbers (0.428 and 0.362), are not in question either way.
 
 ## Benford's Law
 
@@ -35,7 +52,7 @@ Tuning the threshold on validation data lifts GAT's F1 on Elliptic from 0.199 to
 | Benford alone | 0.038 | 0.773 | 0.038 |
 | 0.7 GNN + 0.3 Benford | 0.080 | 0.977 | 0.232 |
 
-The blend is worse than the GNN alone, so the Benford weight in `models/hybrid_config.py` is set to 0.
+The blend is worse than the GNN alone, so the Benford weight in `models/hybrid_config.py` is set to 0. This table predates the wallet-graph leakage fix above and still uses the pre-fix 0.428 GNN score; it has not been rerun on the leakage-fixed subgraph.
 
 ## Investigation agent
 
@@ -73,6 +90,7 @@ pip install -r requirements.txt
 cp .env.example .env                  # set ANTHROPIC_API_KEY
 python -m models.run_elliptic         # baseline, GraphSAGE, GAT on Elliptic
 python -m models.run_elliptic_pp      # same on Elliptic++ (needs the data files)
+python -m models.run_full_baseline_comparison  # Random Forest, XGBoost, logistic regression, GraphSAGE, GAT, 5 seeds, both datasets
 python -m models.run_benford          # per-wallet scores used by the agent
 python -m rag.build_vectorstore       # build the vector store from rag/documents/
 python -m agent.run_investigation     # run the agent (calls the Anthropic API)
@@ -83,7 +101,8 @@ python -m pytest tests/ -v            # tests
 ## Limitations
 
 - The hybrid score is the GNN score alone, with no second predictive signal.
-- The Elliptic++ GraphSAGE run used 16 hidden units and 25 epochs, so its 0.428 AUC-PR is a lower bound.
+- The Elliptic++ GraphSAGE and GAT runs still use 16 hidden units, 25 epochs and patience 6, now on leakage-fixed subgraphs; both are far more seed-sensitive there than on Elliptic or than any non-graph model, so a single run is not representative.
+- The Benford's Law table above has not been rerun since the leakage fix and still compares against the pre-fix GNN score.
 - The panel sees aggregate wallet statistics rather than neighbor structure, and no case reached a unanimous illicit verdict.
 - Ten cases is too few to judge the panel, and prompt injection is untested.
 

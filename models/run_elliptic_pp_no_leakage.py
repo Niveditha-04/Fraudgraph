@@ -49,7 +49,7 @@ def main():
     print("=" * 70)
     torch.manual_seed(SEED)
     sage = GraphSAGE(in_dim, hidden_dim=WALLET_GRAPH_HIDDEN_DIM)
-    sage_val, sage_test, sage_hist = train_gnn_split(
+    sage_val, sage_test, sage_hist, _ = train_gnn_split(
         sage, npdata, epochs=WALLET_GRAPH_EPOCHS, patience=WALLET_GRAPH_PATIENCE
     )
     print(f"GraphSAGE (val):  {sage_val}")
@@ -60,7 +60,7 @@ def main():
     print("=" * 70)
     torch.manual_seed(SEED)
     gat = GAT(in_dim, hidden_dim=WALLET_GRAPH_HIDDEN_DIM, heads=4)
-    gat_val, gat_test, gat_hist = train_gnn_split(
+    gat_val, gat_test, gat_hist, _ = train_gnn_split(
         gat, npdata, epochs=WALLET_GRAPH_EPOCHS, patience=WALLET_GRAPH_PATIENCE
     )
     print(f"GAT (val):  {gat_val}")

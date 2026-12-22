@@ -16,6 +16,7 @@ scikit-learn==1.9.0
 scipy==1.17.1
 torch==2.13.0
 torch-geometric==2.8.0.post1
+xgboost==3.2.0
 
 # Needed at runtime but not imported directly
 # (uvicorn serves the API, sentence-transformers backs the embeddings, pypdf backs PyPDFLoader)

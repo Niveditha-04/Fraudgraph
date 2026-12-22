@@ -188,4 +188,5 @@ def train_gnn_split(
     val_metrics = compute_metrics(val_y_np, val_probs)
     test_metrics = compute_metrics(test_y_np, test_probs)
 
-    return val_metrics, test_metrics, history
+    raw = {"val_probs": val_probs, "val_y": val_y_np, "test_probs": test_probs, "test_y": test_y_np}
+    return val_metrics, test_metrics, history, raw
