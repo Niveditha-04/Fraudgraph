@@ -13,9 +13,9 @@
     "node_idx": 278203,
     "ground_truth": "licit",
     "hybrid_score": 0.4183599054813385,
-    "status": "human_resolved",
+    "status": "auto_finalized",
     "consensus_verdict": "licit",
-    "triggered_human_review": true
+    "triggered_human_review": false
   },
   {
     "case_id": 2,

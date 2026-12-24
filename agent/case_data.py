@@ -10,6 +10,7 @@ truth, rather than randomly. A random sample skews toward the licit majority
 and might never produce a panel disagreement, which would leave the
 human-review branch untested.
 """
+import json
 from dataclasses import dataclass
 
 import numpy as np
@@ -18,6 +19,13 @@ from data.prepare_elliptic_pp import validate_and_cache
 from models.hybrid_config import HYBRID_WEIGHT_BENFORD, HYBRID_WEIGHT_GNN
 
 SCORES_PATH = "models/results/node_scores.npz"
+BASELINE_COMPARISON_PATH = "models/results/full_baseline_comparison.json"
+
+
+def _current_gnn_test_auc_pr() -> float:
+    with open(BASELINE_COMPARISON_PATH) as f:
+        comparison = json.load(f)
+    return comparison["elliptic_pp"]["GraphSAGE"]["auc_pr"]["mean"]
 
 
 @dataclass
@@ -48,7 +56,7 @@ def build_evidence_summary(node_idx: int, feature_names: list[str], x_raw: np.nd
     lines = [
         f"Wallet case #{node_idx}",
         f"- GNN (GraphSAGE) illicit-probability score: {gnn_score:.3f} (0=licit-like, 1=illicit-like; "
-        f"model trained on labeled Elliptic++ wallets, temporal holdout test AUC-PR 0.428)",
+        f"model trained on labeled Elliptic++ wallets, temporal holdout test AUC-PR {_current_gnn_test_auc_pr():.3f})",
         f"- Benford's Law deviation score (MAD): {benford_score:.4f} (0=amounts closely follow Benford's "
         f"Law's expected first-digit distribution; higher = more deviation from natural transaction amounts)",
         f"- Combined hybrid score: {hybrid_score:.3f} "

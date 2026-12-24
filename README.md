@@ -62,7 +62,7 @@ The blend is worse than the GNN alone, so the Benford weight in `models/hybrid_c
 
 ## Investigation agent
 
-10 test cases (3 illicit, 7 licit) went through the panel, and 6 were sent to human review.
+10 test cases (3 illicit, 7 licit) went through the panel, and 5 were sent to human review.
 
 ![Hybrid score by case](assets/hybrid_score_by_case.png)
 
