@@ -38,6 +38,10 @@ Splits are temporal (train on time steps 1-34, validate on 35-39, test on 40-49)
 
 On Elliptic, the tree baselines (Random Forest and XGBoost, statistically tied at 0.671) now beat both GNNs on AUC-PR. On Elliptic++, GraphSAGE still ranks first on average, but with much more seed-to-seed variance than any other model (± 0.043, next-highest ± 0.004) and no longer by the wide margin the single pre-fix run suggested, see below.
 
+### Local-feature ablation
+
+Random Forest on Elliptic using only the 93 local transaction features (dropping the 72 one-hop neighbor aggregates, `experiments/rf_local_only.py`) scores 0.6605 ± 0.0001 AUC-PR across the same 5 seeds, against 0.6708 ± 0.0015 with all 165 features (the unrounded values behind the 0.671 ± 0.002 in the table above). Losing the aggregated features costs about 0.010 AUC-PR, and the local-only score still clears GraphSAGE's full-feature score (0.591), so the aggregated features are not the reason the tree models beat the graph models here.
+
 ### Wallet-graph leakage
 
 Elliptic++'s wallet graph originally shared one set of edges across all three splits, so a node's embedding could aggregate a neighbor's features from outside its own time range during message passing. 193,829 of 2,868,964 edges (6.8%) connected wallets from different splits, 139,273 of them train-test. Fixed by building each split as its own subgraph (train 1-34, val 35-39, test 40-49, `models/data_utils_pp.py`'s `prepare_pp_data_no_leakage`). Base Elliptic already had zero cross-split edges and needed no fix (`models/check_elliptic_pp_leakage.py`).
