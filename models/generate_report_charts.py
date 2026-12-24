@@ -1,6 +1,6 @@
 """
 Generates the chart images embedded in README.md from the committed result
-files (models/results/elliptic_results.json and
+files (models/results/full_baseline_comparison.json and
 agent/results/investigation_results.json).
 """
 import json
@@ -15,32 +15,31 @@ OUT_DIR = "assets"
 
 
 def plot_model_comparison():
-    with open("models/results/elliptic_results.json") as f:
+    with open("models/results/full_baseline_comparison.json") as f:
         r = json.load(f)
+    elliptic = r["elliptic"]
 
-    models = ["Logistic Regression\n(baseline)", "GraphSAGE", "GAT"]
-    metrics = ["precision", "recall", "auc_pr"]
+    models = ["Logistic Regression", "Random Forest", "XGBoost", "GraphSAGE", "GAT"]
+    labels = ["Logistic regression", "Random Forest", "XGBoost", "GraphSAGE", "GAT"]
+    metrics = ["precision_at_0.5", "recall_at_0.5", "auc_pr"]
     metric_labels = ["Precision", "Recall", "AUC-PR"]
-    data = {
-        "Logistic Regression\n(baseline)": r["baseline"],
-        "GraphSAGE": r["graphsage"]["test"],
-        "GAT": r["gat"]["test"],
-    }
+    colors = ["#4c78a8", "#f58518", "#72b7b2", "#e45756", "#54a24b"]
 
     x = range(len(metrics))
-    width = 0.25
-    fig, ax = plt.subplots(figsize=(8, 5))
-    colors = ["#4c78a8", "#e45756", "#54a24b"]
+    width = 0.16
+    fig, ax = plt.subplots(figsize=(9, 5.5))
+    n = len(models)
     for i, model in enumerate(models):
-        values = [data[model][m] for m in metrics]
-        positions = [xi + (i - 1) * width for xi in x]
-        ax.bar(positions, values, width, label=model.replace("\n", " "), color=colors[i])
+        means = [elliptic[model][m]["mean"] for m in metrics]
+        stds = [elliptic[model][m]["std"] for m in metrics]
+        positions = [xi + (i - (n - 1) / 2) * width for xi in x]
+        ax.bar(positions, means, width, yerr=stds, capsize=3, label=labels[i], color=colors[i])
 
     ax.set_xticks(list(x))
     ax.set_xticklabels(metric_labels)
     ax.set_ylim(0, 1)
     ax.set_ylabel("Score")
-    ax.set_title("Model comparison on base Elliptic (temporal test split)")
+    ax.set_title("Model comparison on Elliptic (temporal test split, 5 seeds)")
     ax.legend()
     ax.grid(axis="y", alpha=0.3)
     fig.tight_layout()

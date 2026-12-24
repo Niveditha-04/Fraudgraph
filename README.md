@@ -34,7 +34,7 @@ Splits are temporal (train on time steps 1-34, validate on 35-39, test on 40-49)
 | GraphSAGE | **0.276 ± 0.043** | 0.117 ± 0.029 | 0.810 ± 0.243 | 0.296 ± 0.096 | 0.368 ± 0.111 |
 | GAT | 0.160 ± 0.082 | 0.064 ± 0.016 | 0.817 ± 0.280 | 0.127 ± 0.060 | 0.477 ± 0.244 |
 
-![Model comparison on Elliptic](assets/model_comparison.png)
+![Model comparison on Elliptic, temporal test split, 5 seeds](assets/model_comparison.png)
 
 On Elliptic, the tree baselines (Random Forest and XGBoost, statistically tied at 0.671) now beat both GNNs on AUC-PR. On Elliptic++, GraphSAGE still ranks first on average, but with much more seed-to-seed variance than any other model (± 0.043, next-highest ± 0.004) and no longer by the wide margin the single pre-fix run suggested, see below.
 
