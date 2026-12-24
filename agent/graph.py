@@ -7,7 +7,8 @@ Nodes, in order:
                          officer, skeptic), each an independent structured
                          verdict
   3. consensus_check  -- unanimous non-uncertain verdict -> proceed;
-                         any disagreement -> interrupt() for human review
+                         anything else (unanimous "uncertain", or a split
+                         verdict) -> interrupt() for human review
   4. rag_lookup       -- retrieve the matching AML typology chunk from the
                          Chroma store for the agreed verdict
   5. draft_memo       -- final LLM call drafts the memo, citing the
@@ -91,10 +92,19 @@ def consensus_check_node(state: InvestigationState) -> dict:
     return {"consensus_verdict": None, "status": "needs_human_review"}
 
 
+def human_review_reason(persona_results: list[PersonaResult]) -> str:
+    # A case only reaches human review when the panel is not unanimous on a
+    # non-uncertain verdict (see consensus_check_node). So a unanimous set of
+    # verdicts here is necessarily a unanimous "uncertain"; anything else is
+    # an actual disagreement between personas.
+    verdicts = {r["verdict"] for r in persona_results}
+    return "unanimous uncertain verdict" if len(verdicts) == 1 else "panel disagreement"
+
+
 def human_review_node(state: InvestigationState) -> dict:
     decision = interrupt(
         {
-            "reason": "persona panel disagreed",
+            "reason": human_review_reason(state["persona_results"]),
             "case_id": state["case_id"],
             "persona_results": state["persona_results"],
             "hybrid_score": state["hybrid_score"],
@@ -130,7 +140,11 @@ def draft_memo_node(state: InvestigationState) -> dict:
         for r in state["persona_results"]
     )
     typology_text = "\n\n".join(state["typology_chunks"])
-    human_note = f"\n\nNote: this verdict was set by human reviewer override after panel disagreement." if state.get("human_decision") else ""
+    human_note = (
+        f"\n\nNote: this verdict was set by human reviewer override after {human_review_reason(state['persona_results'])}."
+        if state.get("human_decision")
+        else ""
+    )
 
     prompt = (
         f"Draft a concise investigation memo for this case.\n\n"

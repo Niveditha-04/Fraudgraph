@@ -92,8 +92,13 @@ async function selectCase(caseId) {
   const detail = document.getElementById('detail');
 
   const statusClass = c.triggered_human_review ? 'human' : 'auto';
+  // A case only reaches human review when the panel is not unanimous on a
+  // non-uncertain verdict, so a unanimous set of verdicts here is always a
+  // unanimous "uncertain"; anything else is an actual disagreement.
+  const verdictSet = new Set(c.persona_results.map(p => p.verdict));
+  const humanReviewReason = verdictSet.size === 1 ? 'a unanimous uncertain verdict' : 'a panel disagreement';
   const statusText = c.triggered_human_review
-    ? '👤 Panel disagreed — routed to human review, then resolved (simulated for this demo: a documented majority-vote rule, not an actual person)'
+    ? `👤 Routed to human review after ${humanReviewReason}, then resolved (simulated for this demo: a documented majority-vote rule, not an actual person)`
     : '✓ Panel reached unanimous consensus — auto-finalized';
 
   const personaCards = c.persona_results.map(p => `
