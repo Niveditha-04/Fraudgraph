@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/Niveditha-04/Fraudgraph/actions/workflows/tests.yml/badge.svg)](https://github.com/Niveditha-04/Fraudgraph/actions/workflows/tests.yml)
 
-A graph neural network scores Bitcoin wallets and transactions for illicit activity. An LLM agent then reviews flagged cases with a three-persona panel, drafts a memo, and routes disagreements to human review.
+A graph neural network scores Bitcoin wallets and transactions for illicit activity. An LLM agent then reviews flagged cases with a three-persona panel, drafts a memo, and sends any case that isn't clearly settled, whether uncertain or split, to human review.
 
 [Browse the 10 investigated cases](https://niv04-fraudgraph.static.hf.space/) (static and pre-computed, not a live scoring endpoint).
 
