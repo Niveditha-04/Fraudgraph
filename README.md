@@ -46,6 +46,8 @@ Random Forest on Elliptic using only the 93 local transaction features (dropping
 
 Elliptic++'s wallet graph originally shared one set of edges across all three splits, so a node's embedding could aggregate a neighbor's features from outside its own time range during message passing. 193,829 of 2,868,964 edges (6.8%) connected wallets from different splits, 139,273 of them train-test. Fixed by building each split as its own subgraph (train 1-34, val 35-39, test 40-49, `models/data_utils_pp.py`'s `prepare_pp_data_no_leakage`). Base Elliptic already had zero cross-split edges and needed no fix (`models/check_elliptic_pp_leakage.py`).
 
+Fixing the leak dropped GraphSAGE's Elliptic++ AUC-PR from 0.428 to 0.276, and GAT's from 0.362 to 0.160, across the 5-seed mean in the table above.
+
 A single-seed run of the fix (seed 42, not one of the 5 seeds above) initially put GraphSAGE and GAT's Elliptic++ AUC-PR at 0.055 and 0.078, both below every baseline. Across the 5 seeds above, that seed turns out to be an unusually bad draw: full-batch GNN training at this hidden size and patience is this unstable on Elliptic++, so a single seed does not represent it reliably. The leak itself, and the fact that it was inflating the pre-fix numbers (0.428 and 0.362), are not in question either way.
 
 ## Benford's Law
